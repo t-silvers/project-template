@@ -1,0 +1,18 @@
+# ARCHITECTURE.md — {{ project_name | trim }}
+
+Bird's-eye codemap naming modules, boundaries, and invariants. Update this file when module structure or boundaries change; avoid fragile line-level or file-link references.
+
+## Overview
+
+{{ (description | trim) or (project_name | trim) }}
+
+## Module Boundaries
+
+- **Core** (`src/{{ package_name }}/`): Primary domain logic and public interfaces.
+- **Tests** (`tests/`): Behavioral verification covering public contracts and edge cases.
+- **Docs** (`docs/`): Design documents and reference notes.
+
+## Invariants
+
+- Keep configuration declarative via `mise.toml`, `Taskfile.yml`, `biome.json`, `renovate.json`, and `openspec/config.yaml`.
+- Run `task check` before committing or archiving OpenSpec changes.

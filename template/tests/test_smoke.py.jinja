@@ -1,0 +1,10 @@
+from pathlib import Path
+
+import {{ package_name }}
+
+
+def test_package_imports_from_src() -> None:
+    package_file = getattr({{ package_name }}, "__file__", None)
+    assert package_file is not None
+    src_dir = Path(__file__).resolve().parents[1] / "src"
+    assert Path(package_file).resolve().is_relative_to(src_dir)

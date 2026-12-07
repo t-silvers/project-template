@@ -1,0 +1,45 @@
+_min_copier_version: '9.0.0'
+_subdirectory: template
+_exclude:
+  - copier.yml
+  - copier.yaml
+  - '~*'
+  - '*.py[co]'
+  - __pycache__
+  - .git
+
+project_name:
+  type: str
+  help: Human-readable project name
+  validator: "{% if not (project_name | trim) or '\\n' in project_name or '\\r' in project_name %}Must be a non-empty single-line project name.{% endif %}"
+
+project_slug:
+  type: str
+  help: Repository and distribution slug (kebab-case)
+  default: "{{ project_name | trim | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-|-$', '') }}"
+  validator: "{% if not (project_slug | regex_search('\\\\A[a-z0-9]([a-z0-9-]*[a-z0-9])?\\\\Z')) or project_slug == 'pytest' %}Must be non-empty lowercase kebab-case (a-z, 0-9, hyphens) and not 'pytest'.{% endif %}"
+
+package_name:
+  type: str
+  help: Python import package name (snake_case)
+  default: "{{ project_slug | replace('-', '_') | regex_replace('^(?=[0-9])', 'pkg_') }}"
+  validator: "{% if not (package_name | regex_search('\\\\A[a-z_][a-z0-9_]*\\\\Z')) or package_name.startswith('__') or package_name in ['pytest','test','tests','False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'] %}Must be a valid lowercase Python identifier (no leading '__', not 'pytest'/'test'/'tests', and not a Python keyword).{% endif %}"
+
+description:
+  type: str
+  help: Short single-line project description
+  default: ''
+  validator: "{% if '\\n' in description or '\\r' in description %}Must be a single-line description (no newlines).{% endif %}"
+
+profile:
+  type: str
+  help: Project profile (micro for lean utilities/prototypes; standard adds ARCHITECTURE.md, OpenSpec, docs/, and Renovate)
+  default: micro
+  choices:
+    - micro
+    - standard
+
+include_apm:
+  type: bool
+  help: Include opt-in local apm.yml for domain skill bundles from t-silvers/agent-skills
+  default: false

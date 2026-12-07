@@ -1,0 +1,18 @@
+name: CI
+
+'on':
+  push:
+    branches:
+      - main
+  pull_request: {}
+
+concurrency:
+  group: '{% raw %}${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}{% endraw %}'
+  cancel-in-progress: {% raw %}${{ github.event_name == 'pull_request' }}{% endraw %}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: t-silvers/github-actions/.github/workflows/reusable-ci.yml@f99dcce4d16d9f2ccd9a56b40c29786e56d977a3 # v0.4.0

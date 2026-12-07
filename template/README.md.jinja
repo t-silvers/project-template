@@ -1,0 +1,21 @@
+# {{ project_name | trim }}
+{%- if description | trim %}
+
+{{ description | trim }}
+{%- endif %}
+
+## Setup
+
+```sh
+mise trust && mise install
+uv sync --locked
+{%- if include_apm %}
+task apm:install
+{%- endif %}
+```
+
+## Verification
+
+```sh
+task check
+```
