@@ -11,6 +11,7 @@
       "!!.pytest_cache",
       "!!.ruff_cache",
       "!!.agents",
+      "!!.apm-local",
       "!!apm_modules",
       "!!apm.lock.yaml"
     ]

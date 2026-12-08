@@ -35,11 +35,11 @@ copier copy --defaults gh:t-silvers/project-template <dest> -d project_name="My 
 
 ## Day-0 Onboarding Checklist
 
-1. Render the template: `copier copy gh:t-silvers/project-template <dest>`
+1. Ensure `<dest>` does not already exist (or is empty), then render the template: `copier copy gh:t-silvers/project-template <dest>`
 2. Initialize Git and trust tools: `cd <dest> && git init && mise trust && mise install`
 3. Generate `uv.lock` and sync `.venv`: `uv lock && uv sync --locked`
 4. _(If `include_apm=true`)_ Uncomment or add domain bundles in `apm.yml` and run `apm install`
-5. Verify local-equals-CI checks are green before writing feature code: `task check`
+5. Verify local-equals-CI checks are green before writing feature code: `task check` (Ruff 0.17 checks Python/notebooks/`pyproject.toml` with its modern default ruleset and formats Python code fences in Markdown while excluding `.agents/` and `openspec/`; `ty` excludes `.agents/`, `openspec/`, and `docs/`)
 
 > [!NOTE]
 > Generated `.github/workflows/ci.yml` and (`standard` profile) `renovate.json` reference the public [`t-silvers/github-actions`](https://github.com/t-silvers/github-actions) workflows and Renovate preset (which configures `Europe/Berlin` timezone and first-party `t-silvers/*` rules). External adopters can swap or inline those references as needed.

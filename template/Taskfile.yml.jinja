@@ -34,8 +34,8 @@ tasks:
 
   apm:check:
     desc: Verify APM lockfile and run APM audit
+    deps: [apm:install]
     cmds:
-      - apm install --frozen
       - apm audit --ci
 {%- endif %}
 

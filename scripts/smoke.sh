@@ -55,6 +55,10 @@ git init -q "$dest"
   if [ "$include_apm" = "true" ]; then
     mise exec -- apm install --no-frozen
     mise exec -- task apm:check
+    # Regression guard: verify Ruff/ty/Biome ignore deployed .agents/ skill Markdown & scripts
+    mkdir -p .agents/skills/_smoke_probe/scripts
+    printf '```python\nx=1+2\n```\n' > .agents/skills/_smoke_probe/SKILL.md
+    printf 'import nonexistent_upstream_skill_dep\n' > .agents/skills/_smoke_probe/scripts/probe.py
   fi
 
   if [ "$profile" = "standard" ]; then
@@ -62,6 +66,10 @@ git init -q "$dest"
   fi
 
   mise exec -- task check
+  rm -rf .agents/skills/_smoke_probe
+  if [ "$include_apm" = "true" ]; then
+    mise exec -- task apm:check
+  fi
   "$jactionlint_bin"
   "$zizmor_bin" --offline .
 )
