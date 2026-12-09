@@ -1,9 +1,7 @@
 min_version = "2026.9.7"
 
 [tools]
-apm = "0.39.2"
 biome = "2.6.9"
-"github:Fission-AI/OpenSpec" = { version = "2.3.0", github_attestations = false }
 jactionlint = "2.7.0"
 "pypi:check-jsonschema" = "0.40.0"
 "pypi:copier" = "9.19.1"
@@ -19,6 +17,3 @@ experimental = true
 
 [settings.pypi]
 uvx = true
-
-[env]
-DO_NOT_TRACK = "1"

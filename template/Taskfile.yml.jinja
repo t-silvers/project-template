@@ -2,16 +2,14 @@ version: '3'
 
 tasks:
   format:
-    desc: Format project files and mise.toml
+    desc: Format Python files and mise.toml
     cmds:
-      - biome format --write
       - ruff format .
       - mise fmt
 
   lint:
     desc: Run formatting, schema, lint, and type checks
     cmds:
-      - biome ci
       - check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml
 {%- if profile == 'standard' %}
       - check-jsonschema -v --builtin-schema vendor.renovate renovate.json
@@ -25,25 +23,9 @@ tasks:
     desc: Run test suite
     cmds:
       - uv run --locked pytest {% raw %}{{.CLI_ARGS}}{% endraw %}
-{%- if include_apm %}
-
-  apm:install:
-    desc: Restore locked APM dependencies
-    cmds:
-      - apm install --frozen
-
-  apm:check:
-    desc: Verify APM lockfile and run APM audit
-    deps: [apm:install]
-    cmds:
-      - apm audit --ci
-{%- endif %}
 
   check:
     desc: Run full offline check suite
     cmds:
       - task: lint
       - task: test
-{%- if profile == 'standard' %}
-      - openspec validate --all --strict
-{%- endif %}

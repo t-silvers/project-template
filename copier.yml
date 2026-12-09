@@ -33,13 +33,8 @@ description:
 
 profile:
   type: str
-  help: Project profile (micro for lean utilities/prototypes; standard adds ARCHITECTURE.md, OpenSpec, docs/, and Renovate)
+  help: Project profile (micro for lean local/OSS Python projects; standard adds ARCHITECTURE.md, GitHub Actions CI, Renovate, and .gitattributes)
   default: micro
   choices:
     - micro
     - standard
-
-include_apm:
-  type: bool
-  help: Include opt-in local apm.yml for domain skill bundles from t-silvers/agent-skills
-  default: false

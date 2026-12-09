@@ -7,11 +7,9 @@ profile="${1:-}"
 case "$profile" in
   micro)
     project_name="Bus Arrival"
-    include_apm="false"
     ;;
   standard)
     project_name="Smoke Standard"
-    include_apm="true"
     ;;
   *)
     echo "Usage: $0 <micro|standard>" >&2
@@ -30,16 +28,25 @@ dest="$tmp/$profile"
 mise -C "$repo_root" exec -- copier copy --defaults --vcs-ref=HEAD \
   -d project_name="$project_name" \
   -d profile="$profile" \
-  -d include_apm="$include_apm" \
   "$repo_root" "$dest"
 
 test ! -e "$dest/.copier-answers.yml"
+test ! -e "$dest/AGENTS.md"
+test ! -e "$dest/openspec"
+test ! -e "$dest/apm.yml"
+test ! -e "$dest/biome.json"
+test ! -e "$dest/docs"
 if [ "$profile" = "micro" ]; then
-  test ! -e "$dest/openspec"
   test ! -e "$dest/ARCHITECTURE.md"
-  test ! -e "$dest/docs"
   test ! -e "$dest/renovate.json"
-  test ! -e "$dest/apm.yml"
+  test ! -e "$dest/.github"
+  test ! -e "$dest/.gitattributes"
+else
+  test -f "$dest/ARCHITECTURE.md"
+  test -f "$dest/renovate.json"
+  test -f "$dest/.github/workflows/ci.yml"
+  test ! -e "$dest/.github/jactionlint.yaml"
+  test -f "$dest/.gitattributes"
 fi
 
 git init -q "$dest"
@@ -51,25 +58,9 @@ git init -q "$dest"
 
   mise exec -- uv lock
   mise exec -- uv sync --locked
-
-  if [ "$include_apm" = "true" ]; then
-    mise exec -- apm install --no-frozen
-    mise exec -- task apm:check
-    # Regression guard: verify Ruff/ty/Biome ignore deployed .agents/ skill Markdown & scripts
-    mkdir -p .agents/skills/_smoke_probe/scripts
-    printf '```python\nx=1+2\n```\n' > .agents/skills/_smoke_probe/SKILL.md
-    printf 'import nonexistent_upstream_skill_dep\n' > .agents/skills/_smoke_probe/scripts/probe.py
-  fi
-
-  if [ "$profile" = "standard" ]; then
-    mise exec -- openspec lifecycle actions --json >/dev/null
-  fi
-
   mise exec -- task check
-  rm -rf .agents/skills/_smoke_probe
-  if [ "$include_apm" = "true" ]; then
-    mise exec -- task apm:check
+  if [ "$profile" = "standard" ]; then
+    "$jactionlint_bin"
+    "$zizmor_bin" --offline .
   fi
-  "$jactionlint_bin"
-  "$zizmor_bin" --offline .
 )

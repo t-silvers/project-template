@@ -20,10 +20,6 @@ packages = ["src/{{ package_name }}"]
 
 [tool.ruff]
 target-version = "py314"
-extend-exclude = [".agents", "openspec"]
-
-[tool.ty.src]
-exclude = [".agents", "openspec", "docs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
