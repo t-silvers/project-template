@@ -72,6 +72,7 @@ case "$target" in
     test ! -e "$dest/.dlt/secrets.toml"
     test -f "$dest/.dlt/config.toml"
     test -f "$dest/.dlt/secrets.toml.example"
+    test -f "$dest/mise.dev.toml"
     test -f "$dest/pipeline.py"
     test -f "$dest/sources/__init__.py"
     ;;
@@ -87,6 +88,14 @@ git init -q "$dest"
   mise exec -- uv lock
   mise exec -- uv sync --locked
   mise exec -- task check
+  if [ "$target" = "dlt" ]; then
+    mise -E dev exec -- python -c '
+import os
+assert os.environ["DLT_DATA_DIR"].endswith("/data/scratch"), os.environ["DLT_DATA_DIR"]
+assert os.environ["DLT_LOCAL_DIR"].endswith("/data/scratch"), os.environ["DLT_LOCAL_DIR"]
+assert os.environ["PIPELINES__SMOKE_DLT__REFRESH"] == "drop_sources"
+'
+  fi
   if [ "$target" = "standard" ]; then
     "$jactionlint_bin"
     "$zizmor_bin" --offline .

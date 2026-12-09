@@ -11,12 +11,12 @@ mise trust && mise install
 uv sync --locked
 ```
 
-Put machine-specific external paths in gitignored `mise.local.toml` and secrets in gitignored `.dlt/secrets.toml` (see `.dlt/secrets.toml.example`).
+Put machine-specific external paths in gitignored `mise.local.toml` (`[vars] data_dir = ...`), per-machine dev overrides in `mise.dev.local.toml`, and secrets in gitignored `.dlt/secrets.toml` (see `.dlt/secrets.toml.example`).
 
 ## Usage
 
 ```sh
 task load:dev
-task info
+mise -E dev exec -- task info
 task check
 ```

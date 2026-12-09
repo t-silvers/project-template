@@ -59,6 +59,6 @@ pipeline_name:
 dataset_name:
   type: str
   when: "{{ template == 'dlt' }}"
-  help: Default destination dataset/schema name (must differ from DuckDB file stems warehouse/dev)
+  help: Default destination dataset/schema name (must differ from pipeline_name and DuckDB file stems warehouse/dev)
   default: raw
-  validator: "{% if not (dataset_name | regex_search('\\\\A[a-z][a-z0-9_]*\\\\Z')) or dataset_name in ['warehouse', 'dev'] %}Must be lowercase snake_case and not 'warehouse' or 'dev'.{% endif %}"
+  validator: "{% if not (dataset_name | regex_search('\\\\A[a-z][a-z0-9_]*\\\\Z')) or dataset_name == pipeline_name or dataset_name in ['warehouse', 'dev'] %}Must be lowercase snake_case, different from pipeline_name, and not 'warehouse' or 'dev'.{% endif %}"

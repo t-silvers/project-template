@@ -11,9 +11,10 @@ from pipeline import run
 def test_dlt_plumbing_persists_load(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    db = tmp_path / "warehouse.duckdb"
-    pipelines_dir = str(tmp_path / "pipelines")
-    monkeypatch.setenv("DESTINATION__DUCKDB__CREDENTIALS", str(db))
+    monkeypatch.setenv("DLT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("DLT_LOCAL_DIR", str(tmp_path))
+    monkeypatch.delenv("DESTINATION__DUCKDB__CREDENTIALS", raising=False)
+    monkeypatch.delenv("PIPELINES__SMOKE_TEST__REFRESH", raising=False)
 
     @dlt.resource(name="items", write_disposition="replace")
     def items():
@@ -22,14 +23,13 @@ def test_dlt_plumbing_persists_load(
     info = run(
         items(),
         pipeline_name="smoke_test",
-        pipelines_dir=pipelines_dir,
         destination="duckdb",
         dataset_name="smoke",
     )
     assert not info.has_failed_jobs
-    assert db.is_file()
+    assert (tmp_path / "smoke_test.duckdb").is_file()
 
-    p = dlt.attach(pipeline_name="smoke_test", pipelines_dir=pipelines_dir)
+    p = dlt.attach(pipeline_name="smoke_test")
     ds = p.dataset()
     assert ds["_dlt_loads"].select("status").fetchall() == [(0,)]
     assert ds["items"].select("id", "value").fetchall() == [(1, "ok")]

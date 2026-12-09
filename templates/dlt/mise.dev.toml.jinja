@@ -1,0 +1,7 @@
+# Shared dev overlay (select with `mise -E dev` or `MISE_ENV=dev`).
+# Inherits [vars].data_dir from mise.toml / mise.local.toml.
+# Put per-machine dev path overrides (e.g. internal SSD scratch) in gitignored mise.dev.local.toml.
+[env]
+DLT_DATA_DIR = "{{ '{{ vars.data_dir }}' }}/scratch"
+DLT_LOCAL_DIR = "{{ '{{ vars.data_dir }}' }}/scratch"
+PIPELINES__{{ pipeline_name | upper }}__REFRESH = "drop_sources"

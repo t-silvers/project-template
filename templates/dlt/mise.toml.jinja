@@ -17,12 +17,16 @@ uvx = true
 [settings.python]
 uv_venv_auto = "source"
 
+[vars]
+# Single path anchor shared across mise.toml, mise.dev.toml, and dlt.
+# Override [vars].data_dir in gitignored mise.local.toml for external/machine paths.
+data_dir = "{{ '{{ config_root }}' }}/data"
+
 [env]
 PYTHONDONTWRITEBYTECODE = "1"
 UV_PYTHON_PREFERENCE = "only-system"
-# Single repo-relative path anchor shared between mise and dlt (external machine paths go in gitignored mise.local.toml)
-DATA_DIR = "{{ '{{ config_root }}' }}/data"
+DATA_DIR = "{{ '{{ vars.data_dir }}' }}"
 DLT_PROJECT_DIR = "{{ '{{ config_root }}' }}"
-DESTINATION__DUCKDB__CREDENTIALS = "{{ '{{ env.DATA_DIR }}' }}/warehouse.duckdb"
-PIPELINES__{{ pipeline_name | upper }}__PIPELINES_DIR = "{{ '{{ env.DATA_DIR }}' }}/pipelines"
+DLT_DATA_DIR = "{{ '{{ vars.data_dir }}' }}"
+DLT_LOCAL_DIR = "{{ '{{ vars.data_dir }}' }}"
 RUNTIME__DLTHUB_TELEMETRY = "false"

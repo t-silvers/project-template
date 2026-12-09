@@ -1,9 +1,12 @@
 # Portable, path-free dlt defaults.
-# Machine/path overrides (DATA_DIR -> destination credentials & pipelines_dir) live in mise.toml [env],
-# which takes precedence over config.toml via dlt's EnvironProvider.
+# Data/local path anchors live in mise.toml ([vars].data_dir -> DLT_DATA_DIR, DLT_LOCAL_DIR),
+# dev overrides in mise.dev.toml (mise -E dev / MISE_ENV=dev), and machine paths in mise.local.toml.
 
 [runtime]
 dlthub_telemetry = false
+
+[load]
+delete_completed_jobs = true
 
 [pipelines.{{ pipeline_name }}]
 destination_type = "duckdb"
