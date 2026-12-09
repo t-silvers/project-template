@@ -1,0 +1,28 @@
+min_version = "2026.9.7"
+
+[tools]
+"pypi:check-jsonschema" = "0.40.0"
+python = "3.14"
+ruff = "0.17.6"
+task = "3.55.0"
+ty = "0.0.111"
+uv = "0.13.10"
+
+[settings]
+experimental = true
+
+[settings.pypi]
+uvx = true
+
+[settings.python]
+uv_venv_auto = "source"
+
+[env]
+PYTHONDONTWRITEBYTECODE = "1"
+UV_PYTHON_PREFERENCE = "only-system"
+# Single repo-relative path anchor shared between mise and dlt (external machine paths go in gitignored mise.local.toml)
+DATA_DIR = "{{ '{{ config_root }}' }}/data"
+DLT_PROJECT_DIR = "{{ '{{ config_root }}' }}"
+DESTINATION__DUCKDB__CREDENTIALS = "{{ '{{ env.DATA_DIR }}' }}/warehouse.duckdb"
+PIPELINES__{{ pipeline_name | upper }}__PIPELINES_DIR = "{{ '{{ env.DATA_DIR }}' }}/pipelines"
+RUNTIME__DLTHUB_TELEMETRY = "false"

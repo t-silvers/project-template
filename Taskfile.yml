@@ -24,7 +24,8 @@ tasks:
       - task: lint
 
   smoke:
-    desc: Render micro and standard profiles into temp dirs and run generated checks
+    desc: Render all template targets into temp dirs and run generated checks
     cmds:
       - ./scripts/smoke.sh micro
       - ./scripts/smoke.sh standard
+      - ./scripts/smoke.sh dlt

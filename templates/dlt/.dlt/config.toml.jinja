@@ -1,0 +1,11 @@
+# Portable, path-free dlt defaults.
+# Machine/path overrides (DATA_DIR -> destination credentials & pipelines_dir) live in mise.toml [env],
+# which takes precedence over config.toml via dlt's EnvironProvider.
+
+[runtime]
+dlthub_telemetry = false
+
+[pipelines.{{ pipeline_name }}]
+destination_type = "duckdb"
+dataset_name = "{{ dataset_name }}"
+dev_mode = false

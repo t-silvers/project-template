@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
-# Render a project-template profile into a disposable directory and verify all generated checks.
+# Render a project-template target into a disposable directory and verify all generated checks.
 
 set -euo pipefail
 
-profile="${1:-}"
-case "$profile" in
+target="${1:-}"
+case "$target" in
   micro)
+    template="python"
+    profile="micro"
     project_name="Bus Arrival"
     ;;
   standard)
+    template="python"
+    profile="standard"
     project_name="Smoke Standard"
     ;;
+  dlt)
+    template="dlt"
+    profile=""
+    project_name="Smoke DLT"
+    ;;
   *)
-    echo "Usage: $0 <micro|standard>" >&2
+    echo "Usage: $0 <micro|standard|dlt>" >&2
     exit 2
     ;;
 esac
@@ -24,11 +33,18 @@ zizmor_bin=$(mise -C "$repo_root" which zizmor)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
-dest="$tmp/$profile"
-mise -C "$repo_root" exec -- copier copy --defaults --vcs-ref=HEAD \
-  -d project_name="$project_name" \
-  -d profile="$profile" \
-  "$repo_root" "$dest"
+dest="$tmp/$target"
+copier_args=(
+  --defaults
+  --vcs-ref=HEAD
+  -d template="$template"
+  -d project_name="$project_name"
+)
+if [ -n "$profile" ]; then
+  copier_args+=(-d profile="$profile")
+fi
+
+mise -C "$repo_root" exec -- copier copy "${copier_args[@]}" "$repo_root" "$dest"
 
 test ! -e "$dest/.copier-answers.yml"
 test ! -e "$dest/AGENTS.md"
@@ -36,18 +52,30 @@ test ! -e "$dest/openspec"
 test ! -e "$dest/apm.yml"
 test ! -e "$dest/biome.json"
 test ! -e "$dest/docs"
-if [ "$profile" = "micro" ]; then
-  test ! -e "$dest/ARCHITECTURE.md"
-  test ! -e "$dest/renovate.json"
-  test ! -e "$dest/.github"
-  test ! -e "$dest/.gitattributes"
-else
-  test -f "$dest/ARCHITECTURE.md"
-  test -f "$dest/renovate.json"
-  test -f "$dest/.github/workflows/ci.yml"
-  test ! -e "$dest/.github/jactionlint.yaml"
-  test -f "$dest/.gitattributes"
-fi
+
+case "$target" in
+  micro)
+    test ! -e "$dest/ARCHITECTURE.md"
+    test ! -e "$dest/renovate.json"
+    test ! -e "$dest/.github"
+    test ! -e "$dest/.gitattributes"
+    ;;
+  standard)
+    test -f "$dest/ARCHITECTURE.md"
+    test -f "$dest/renovate.json"
+    test -f "$dest/.github/workflows/ci.yml"
+    test ! -e "$dest/.github/jactionlint.yaml"
+    test -f "$dest/.gitattributes"
+    ;;
+  dlt)
+    test ! -e "$dest/__init__.py"
+    test ! -e "$dest/.dlt/secrets.toml"
+    test -f "$dest/.dlt/config.toml"
+    test -f "$dest/.dlt/secrets.toml.example"
+    test -f "$dest/pipeline.py"
+    test -f "$dest/sources/__init__.py"
+    ;;
+esac
 
 git init -q "$dest"
 
@@ -59,7 +87,7 @@ git init -q "$dest"
   mise exec -- uv lock
   mise exec -- uv sync --locked
   mise exec -- task check
-  if [ "$profile" = "standard" ]; then
+  if [ "$target" = "standard" ]; then
     "$jactionlint_bin"
     "$zizmor_bin" --offline .
   fi

@@ -1,6 +1,6 @@
 {
   "files": {
-    "includes": ["**", "!!.git", "!!.task", "!!template"]
+    "includes": ["**", "!!.git", "!!.task", "!!templates"]
   },
   "formatter": {
     "indentStyle": "space",

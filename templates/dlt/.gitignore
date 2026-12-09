@@ -1,0 +1,21 @@
+.DS_Store
+.task/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.agents/
+mise.local.toml
+dist/
+*.egg-info/
+
+# dlt secrets, state, and local warehouses
+.dlt/secrets.toml
+.dlt/*.secrets.toml
+.dlt/profile-name
+.dlt/state/
+.dlt/data/
+data/
+*.duckdb
+*.wal

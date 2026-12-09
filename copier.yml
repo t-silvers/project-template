@@ -1,5 +1,5 @@
 _min_copier_version: '9.0.0'
-_subdirectory: template
+_subdirectory: 'templates/{{ template }}'
 _exclude:
   - copier.yml
   - copier.yaml
@@ -7,6 +7,14 @@ _exclude:
   - '*.py[co]'
   - __pycache__
   - .git
+
+template:
+  type: str
+  help: Template to scaffold (python for general Python packages; dlt for standalone OSS dlt extract-load projects)
+  default: python
+  choices:
+    - python
+    - dlt
 
 project_name:
   type: str
@@ -19,22 +27,38 @@ project_slug:
   default: "{{ project_name | trim | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-|-$', '') }}"
   validator: "{% if not (project_slug | regex_search('\\\\A[a-z0-9]([a-z0-9-]*[a-z0-9])?\\\\Z')) or project_slug == 'pytest' %}Must be non-empty lowercase kebab-case (a-z, 0-9, hyphens) and not 'pytest'.{% endif %}"
 
-package_name:
-  type: str
-  help: Python import package name (snake_case)
-  default: "{{ project_slug | replace('-', '_') | regex_replace('^(?=[0-9])', 'pkg_') }}"
-  validator: "{% if not (package_name | regex_search('\\\\A[a-z_][a-z0-9_]*\\\\Z')) or package_name.startswith('__') or package_name in ['pytest','test','tests','False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'] %}Must be a valid lowercase Python identifier (no leading '__', not 'pytest'/'test'/'tests', and not a Python keyword).{% endif %}"
-
 description:
   type: str
   help: Short single-line project description
   default: ''
   validator: "{% if '\\n' in description or '\\r' in description %}Must be a single-line description (no newlines).{% endif %}"
 
+package_name:
+  type: str
+  when: "{{ template == 'python' }}"
+  help: Python import package name (snake_case)
+  default: "{{ project_slug | replace('-', '_') | regex_replace('^(?=[0-9])', 'pkg_') }}"
+  validator: "{% if not (package_name | regex_search('\\\\A[a-z_][a-z0-9_]*\\\\Z')) or package_name.startswith('__') or package_name in ['pytest','test','tests','False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'] %}Must be a valid lowercase Python identifier (no leading '__', not 'pytest'/'test'/'tests', and not a Python keyword).{% endif %}"
+
 profile:
   type: str
+  when: "{{ template == 'python' }}"
   help: Project profile (micro for lean local/OSS Python projects; standard adds ARCHITECTURE.md, GitHub Actions CI, Renovate, and .gitattributes)
   default: micro
   choices:
     - micro
     - standard
+
+pipeline_name:
+  type: str
+  when: "{{ template == 'dlt' }}"
+  help: Default dlt pipeline name (snake_case)
+  default: "{{ project_slug | replace('-', '_') | regex_replace('^(?=[0-9])', 'p_') }}"
+  validator: "{% if not (pipeline_name | regex_search('\\\\A[a-z][a-z0-9_]*\\\\Z')) %}Must be non-empty lowercase snake_case starting with a letter.{% endif %}"
+
+dataset_name:
+  type: str
+  when: "{{ template == 'dlt' }}"
+  help: Default destination dataset/schema name (must differ from DuckDB file stems warehouse/dev)
+  default: raw
+  validator: "{% if not (dataset_name | regex_search('\\\\A[a-z][a-z0-9_]*\\\\Z')) or dataset_name in ['warehouse', 'dev'] %}Must be lowercase snake_case and not 'warehouse' or 'dev'.{% endif %}"

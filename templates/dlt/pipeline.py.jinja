@@ -1,0 +1,30 @@
+"""Config-driven dlt pipeline runner (runnable script, not a library module)."""
+
+from pathlib import Path
+from typing import Any
+
+import dlt
+from dlt.common.pipeline import LoadInfo
+
+PIPELINE_NAME = "{{ pipeline_name }}"
+
+
+def run(
+    data: Any,
+    *,
+    pipeline_name: str = PIPELINE_NAME,
+    **pipeline_kwargs: Any,
+) -> LoadInfo:
+    """Run data/resources through a config-driven dlt pipeline and fail loudly on errors."""
+    pipeline = dlt.pipeline(pipeline_name=pipeline_name, **pipeline_kwargs)
+    # Ensure parent directory exists for local file-backed destinations (e.g., DuckDB).
+    get_loc = getattr(pipeline.destination_client().config, "data_location", None)
+    if callable(get_loc) and isinstance((loc := get_loc()), str | Path):
+        Path(loc).parent.mkdir(parents=True, exist_ok=True)
+    info = pipeline.run(data)
+    info.raise_on_failed_jobs()
+    return info
+
+
+if __name__ == "__main__":
+    raise SystemExit("Wire your @dlt.source from sources/ into pipeline.py to run.")

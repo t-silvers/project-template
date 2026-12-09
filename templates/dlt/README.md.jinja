@@ -1,0 +1,22 @@
+# {{ project_name | trim }}
+{%- if description | trim %}
+
+{{ description | trim }}
+{%- endif %}
+
+## Setup
+
+```sh
+mise trust && mise install
+uv sync --locked
+```
+
+Put machine-specific external paths in gitignored `mise.local.toml` and secrets in gitignored `.dlt/secrets.toml` (see `.dlt/secrets.toml.example`).
+
+## Usage
+
+```sh
+task load:dev
+task info
+task check
+```

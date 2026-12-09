@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "{{ project_slug }}"
+version = "0.1.0"
+description = {{ ((description | trim) or (project_name | trim)) | to_json }}
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+  "dlt[cli,duckdb]>=1.33.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["sources"]
+
+[tool.ruff]
+target-version = "py314"
+extend-exclude = [".agents"]
+
+[tool.ty.src]
+exclude = [".agents"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
