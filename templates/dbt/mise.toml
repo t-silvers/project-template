@@ -3,9 +3,7 @@ min_version = "2026.9.7"
 [tools]
 "pypi:check-jsonschema" = "0.40.0"
 python = "3.14"
-ruff = "0.17.6"
 task = "3.55.0"
-ty = "0.0.111"
 uv = "0.13.10"
 
 [settings]
@@ -18,15 +16,14 @@ uvx = true
 uv_venv_auto = "source"
 
 [vars]
-# Single path anchor shared across mise.toml, mise.dev.toml, and dlt.
+# Single path anchor shared across mise.toml, mise.dev.toml, and dbt profiles.yml.
 # Override [vars].data_dir in gitignored mise.local.toml for external/machine paths.
-data_dir = "{{ '{{ config_root }}' }}/data"
+data_dir = "{{ config_root }}/data"
 
 [env]
 PYTHONDONTWRITEBYTECODE = "1"
 UV_PYTHON_PREFERENCE = "only-system"
-DATA_DIR = "{{ '{{ vars.data_dir }}' }}"
-DLT_PROJECT_DIR = "{{ '{{ config_root }}' }}"
-DLT_DATA_DIR = "{{ '{{ vars.data_dir }}' }}"
-DLT_LOCAL_DIR = "{{ '{{ vars.data_dir }}' }}"
-RUNTIME__DLTHUB_TELEMETRY = "false"
+DATA_DIR = "{{ vars.data_dir }}"
+DBT_PROFILES_DIR = "{{ config_root }}"
+DBT_DUCKDB_PATH = "{{ vars.data_dir }}/warehouse.duckdb"
+DBT_SEND_ANONYMOUS_USAGE_STATS = "false"

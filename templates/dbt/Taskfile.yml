@@ -1,0 +1,41 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Run dbt models and tests against configured DuckDB warehouse
+    cmds:
+      - mkdir -p "$(dirname "$DBT_DUCKDB_PATH")"
+      - uv run --locked dbt build {{.CLI_ARGS}}
+
+  build:dev:
+    desc: Run dbt models and tests in mise dev environment (scratch DuckDB)
+    cmds:
+      - mise -E dev exec -- sh -c 'mkdir -p "$(dirname "$DBT_DUCKDB_PATH")" && uv run --locked dbt build "$@"' -- {{.CLI_ARGS}}
+
+  clean:dev:
+    desc: Remove scratch dev DuckDB and dbt target artifacts
+    cmds:
+      - rm -rf "$DATA_DIR/scratch" target
+
+  format:
+    desc: Format mise configs
+    cmds:
+      - mise -E dev fmt
+
+  lint:
+    desc: Validate Taskfile schema, mise configs, and dbt project graph
+    cmds:
+      - check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml
+      - mise -E dev fmt --check
+      - mise -E dev exec -- uv run --locked dbt parse
+
+  test:
+    desc: Run dbt build and schema tests against scratch dev DuckDB
+    cmds:
+      - task: build:dev
+
+  check:
+    desc: Run full offline check suite
+    cmds:
+      - task: lint
+      - task: test

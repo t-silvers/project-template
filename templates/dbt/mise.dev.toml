@@ -1,0 +1,6 @@
+# Shared dev overlay (select with `mise -E dev` or `MISE_ENV=dev`).
+# Inherits [vars].data_dir from mise.toml / mise.local.toml.
+# Put per-machine dev path overrides in gitignored mise.dev.local.toml.
+[env]
+DBT_DUCKDB_PATH = "{{ vars.data_dir }}/scratch/dev.duckdb"
+DBT_TARGET = "dev"

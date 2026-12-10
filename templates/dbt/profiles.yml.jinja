@@ -1,0 +1,11 @@
+{{ dbt_project_name }}:
+  target: "{% raw %}{{ env_var('DBT_TARGET', 'dev') }}{% endraw %}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{% raw %}{{ env_var('DBT_DUCKDB_PATH') }}{% endraw %}"
+      threads: 4
+    prod:
+      type: duckdb
+      path: "{% raw %}{{ env_var('DBT_DUCKDB_PATH') }}{% endraw %}"
+      threads: 4

@@ -1,0 +1,77 @@
+templates:
+  - name: python-base
+    kind: starter
+    when_to_use: Lightweight Python app, CLI utility, or internal project using uv, ruff, ty, and pytest.
+    when_not_to_use: Publishable libraries needing PEP 561 py.typed and wheel/sdist build checks (use python-pkg), or framework-specific EL/SQL pipelines (use dlt or dbt).
+    alternatives:
+      - python-pkg
+      - dlt
+      - dbt
+    copier_args:
+      - -d
+      - template=python-base
+      - -d
+      - project_name=Bus Arrival
+
+  - name: python-pkg
+    kind: starter
+    when_to_use: Distributable or reusable typed Python library with py.typed, PEP 621 package metadata, and uv build verification.
+    when_not_to_use: Simple internal scripts or single-purpose utilities that will never be built or distributed as wheels (use python-base).
+    alternatives:
+      - python-base
+    copier_args:
+      - -d
+      - template=python-pkg
+      - -d
+      - project_name=Smoke Pkg
+
+  - name: dlt
+    kind: starter
+    when_to_use: Standalone OSS dlt extract-load pipeline with custom Python sources, schema evolution, and DuckDB dev/prod mise isolation.
+    when_not_to_use: Trivial one-shot table copies where a single CLI call suffices (e.g. ingestr), or pure SQL transformations (use dbt).
+    alternatives:
+      - ingestr
+      - dbt
+      - python-base
+    copier_args:
+      - -d
+      - template=dlt
+      - -d
+      - project_name=Smoke DLT
+
+  - name: dbt
+    kind: starter
+    when_to_use: SQL-first analytical transformations and data tests on DuckDB with dev/prod mise environment isolation.
+    when_not_to_use: Extracting data from APIs or external systems (use dlt), or non-SQL numerical/ML workloads (use python-base).
+    alternatives:
+      - dlt
+      - python-base
+    copier_args:
+      - -d
+      - template=dbt
+      - -d
+      - project_name=Smoke DBT
+
+  - name: shell
+    kind: starter
+    when_to_use: Python-free Bash utility or CLI scripting repository tested with Bats and linted with ShellCheck and shfmt.
+    when_not_to_use: Complex parsing, structured data manipulation, or rich API logic where Python is cleaner (use python-base).
+    alternatives:
+      - python-base
+    copier_args:
+      - -d
+      - template=shell
+      - -d
+      - project_name=Smoke Shell
+
+  - name: github
+    kind: overlay
+    when_to_use: Adding standard reusable GitHub Actions CI, Renovate config, and .gitattributes to a new or existing repository with none of those files yet.
+    when_not_to_use: Repositories that already contain .github/workflows/ci.yml, renovate.json, or .gitattributes (merge manually instead of overwriting).
+    files_created:
+      - .github/workflows/ci.yml
+      - renovate.json
+      - .gitattributes
+    copier_args:
+      - -d
+      - template=github

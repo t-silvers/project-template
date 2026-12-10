@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+main() {
+  printf '%s\n' "${1:-{{ project_slug }}}"
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi

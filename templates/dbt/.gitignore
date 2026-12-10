@@ -1,0 +1,13 @@
+.DS_Store
+.task/
+.venv/
+.agents/
+mise.local.toml
+mise.*.local.toml
+.miserc.local.toml
+target/
+dbt_packages/
+logs/
+data/
+*.duckdb
+*.wal

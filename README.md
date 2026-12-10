@@ -1,62 +1,73 @@
-# `project-template`
+# `project-templates`
 
-Public, pure static one-shot [Copier](https://copier.readthedocs.io/) scaffolder (`t-silvers/project-template`) housing reusable Python and framework templates under `templates/`.
+Public, pure static one-shot [Copier](https://copier.readthedocs.io/) scaffolder (`t-silvers/project-templates`) providing minimal, Renovate-maintained **Day-0 greenfield starters** and **zero-collision overlays** under `templates/`, indexed for humans and autonomous agents via [`catalog.yaml`](catalog.yaml).
 
 ## Usage
 
 Generate a new project in one shot (no `.copier-answers.yml` and no ongoing `copier update` coupling—post-creation, the project owns its own files):
 
 ```sh
-copier copy gh:t-silvers/project-template <dest>
+copier copy gh:t-silvers/project-templates <dest>
 ```
 
-Minimal Python utility or library (`template=python`, `profile=micro`, default):
+Starters (empty directory or `.git/`-only):
 
 ```sh
-copier copy --defaults gh:t-silvers/project-template <dest> -d project_name="Bus Arrival"
+# Lightweight Python app/utility (default)
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=python-base -d project_name="Bus Arrival"
+
+# Publishable typed Python library (py.typed + uv build)
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=python-pkg -d project_name="My Library"
+
+# Standalone OSS dlt extract-load pipeline
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dlt -d project_name="Xena Extract Load"
+
+# Standalone dbt-duckdb SQL transformation project
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dbt -d project_name="Warehouse Models"
+
+# Python-free Bash utility (Bats + ShellCheck + shfmt)
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=shell -d project_name="My Tool"
 ```
 
-Hosted/multi-module Python project (`template=python`, `profile=standard`):
+Zero-collision overlay (safe on any repo lacking `.github/workflows/ci.yml`, `renovate.json`, and `.gitattributes`):
 
 ```sh
-copier copy --defaults gh:t-silvers/project-template <dest> -d project_name="My Project" -d profile=standard
+copier copy --defaults gh:t-silvers/project-templates <repo-dir> -d template=github
 ```
 
-Standalone OSS `dlt` extract-load project (`template=dlt`):
+## Catalog & Questions
 
-```sh
-copier copy --defaults gh:t-silvers/project-template <dest> -d template=dlt -d project_name="Xena Extract Load"
-```
+See [`catalog.yaml`](catalog.yaml) for machine-readable routing metadata (`kind`, `when_to_use`, `when_not_to_use`, `alternatives`, `copier_args`, `files_created`).
 
-## Questions
-
-| Question        | Default        | Scope    | Description                                                                                                           |
-| :-------------- | :------------- | :------- | :-------------------------------------------------------------------------------------------------------------------- |
-| `template`      | `python`       | all      | `python` (general Python package) or `dlt` (standalone OSS `dlt` extract-load project)                                |
-| `project_name`  | _(required)_   | all      | Human-readable single-line project name                                                                               |
-| `project_slug`  | _(kebab-case)_ | all      | Repository and distribution slug                                                                                      |
-| `description`   | `""`           | all      | Short single-line project description                                                                                 |
-| `package_name`  | _(snake_case)_ | `python` | Python import package name under `src/` (auto-prefixes digit-leading names with `pkg_`)                               |
-| `profile`       | `micro`        | `python` | `micro` (lean local/OSS Python project) or `standard` (adds `ARCHITECTURE.md`, GitHub CI, Renovate, `.gitattributes`) |
-| `pipeline_name` | _(snake_case)_ | `dlt`    | Default `dlt` pipeline name                                                                                           |
-| `dataset_name`  | `raw`          | `dlt`    | Default destination dataset/schema name (must differ from DuckDB stems `warehouse`/`dev`)                             |
+| Question           | Default        | Scope                       | Description                                                                               |
+| :----------------- | :------------- | :-------------------------- | :---------------------------------------------------------------------------------------- |
+| `template`         | `python-base`  | all                         | Starters: `python-base`, `python-pkg`, `dlt`, `dbt`, `shell`; Overlay: `github`           |
+| `project_name`     | _(required)_   | starters (`!= github`)      | Human-readable single-line project name                                                   |
+| `project_slug`     | _(kebab-case)_ | starters (`!= github`)      | Repository and distribution slug                                                          |
+| `description`      | `""`           | starters (`!= github`)      | Short single-line project description                                                     |
+| `package_name`     | _(snake_case)_ | `python-base`, `python-pkg` | Python import package name under `src/` (auto-prefixes digit-leading names with `pkg_`)   |
+| `pipeline_name`    | _(snake_case)_ | `dlt`                       | Default `dlt` pipeline name                                                               |
+| `dataset_name`     | `raw`          | `dlt`                       | Default destination dataset/schema name (must differ from DuckDB stems `warehouse`/`dev`) |
+| `dbt_project_name` | _(snake_case)_ | `dbt`                       | Default `dbt` project and profile name                                                    |
 
 ## Day-0 Onboarding Checklist
 
-1. Ensure `<dest>` does not already exist (or is empty), then render the template: `copier copy gh:t-silvers/project-template <dest>`
-2. Initialize Git and trust tools: `cd <dest> && git init && mise trust && mise install`
-3. Generate `uv.lock` and sync `.venv`: `uv lock && uv sync --locked`
-4. Verify local-equals-CI checks are green before writing feature code: `task check`
+1. Ensure `<dest>` is empty (or contains only `.git/`), then render the starter: `copier copy --defaults gh:t-silvers/project-templates <dest> -d template=<starter> -d project_name="..."`
+2. Optionally compose the `github` overlay if none of its `files_created` exist yet: `copier copy --defaults gh:t-silvers/project-templates <dest> -d template=github`
+3. Initialize Git (if needed) and trust/install tools: `cd <dest> && git init && mise trust && mise install`
+4. For Python/`dlt`/`dbt` starters, generate `uv.lock` and sync `.venv`: `uv lock && uv sync --locked`
+5. Verify local-equals-CI checks are green before writing feature code: `task check`
 
 > [!NOTE]
-> Generated (`standard` profile) `.github/workflows/ci.yml` and `renovate.json` reference the public [`t-silvers/github-actions`](https://github.com/t-silvers/github-actions) workflows and Renovate preset. Agent tooling (`AGENTS.md`, OpenSpec, APM skills) is intentionally omitted from all templates—prefer global/workspace skill installation and add repo-local files ad-hoc only when warranted.
+> Generated `github` overlay files (`.github/workflows/ci.yml` and `renovate.json`) reference the public [`t-silvers/github-actions`](https://github.com/t-silvers/github-actions) reusable workflow and Renovate preset. Starter `Taskfile.yml` files expose strictly repo-local primitives (`format`, `lint`, `test`, `check`, minimal domain verbs) and remain free of personal binaries (`plumb`) and agent tooling (`AGENTS.md`, `openspec/`, `apm.yml`, `.swamp/`).
 
 ## Layout & Invariants
 
-- [`copier.yml`](copier.yml) — Template selector (`_subdirectory: 'templates/{{ template }}'`) and questions (pure static rendering; zero `_tasks`, `_jinja_extensions`, `_migrations`, or `.copier-answers.yml`).
-- `templates/python/` — General Python 3.14 (`micro` and `standard`) + `uv` + `ruff` + `ty` + `pytest` + direct-command `Taskfile.yml`.
-- `templates/dlt/` — Standalone OSS `dlt` extract-load project (`mise.toml` `DATA_DIR` anchor, `.dlt/config.toml` + `secrets.toml.example`, runnable `pipeline.py`, `sources/`, Stage 1 plumbing smoke test).
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — Reusable CI plus `micro` / `standard` / `dlt` smoke matrix.
+- [`copier.yml`](copier.yml) — Template selector (`_subdirectory: 'templates/{{ template }}'`) and guarded questions (pure static rendering; zero `_tasks`, `_jinja_extensions`, `_migrations`, or `.copier-answers.yml`).
+- [`catalog.yaml`](catalog.yaml) — Machine-readable catalog verified 1:1 against `copier.yml` and executed directly by [`scripts/smoke.sh`](scripts/smoke.sh).
+- `templates/{python-base,python-pkg,dlt,dbt,shell}/` — Minimal Day-0 starters with plain (non-`.jinja`) `mise.toml` for native Renovate updates.
+- `templates/github/` — Zero-collision CI/Renovate overlay with plain `.github/workflows/ci.yml`.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — Reusable CI plus 6-target smoke matrix (including fail-closed `plumb check`).
 
 ## Verification
 
@@ -67,6 +78,6 @@ task format
 # Run full offline lint checks
 task check
 
-# Smoke-test micro, standard, and dlt targets end-to-end
+# Smoke-test all catalog targets end-to-end (including plumb check)
 task smoke
 ```

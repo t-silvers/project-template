@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: smoke_model
+    description: Minimal starter model verifying dbt-duckdb compilation and schema tests.
+    columns:
+      - name: id
+        data_tests:
+          - unique
+          - not_null

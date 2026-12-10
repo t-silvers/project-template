@@ -11,9 +11,6 @@ tasks:
     desc: Run formatting, schema, lint, and type checks
     cmds:
       - check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml
-{%- if profile == 'standard' %}
-      - check-jsonschema -v --builtin-schema vendor.renovate renovate.json
-{%- endif %}
       - mise fmt --check
       - ruff check .
       - ruff format --check .
@@ -22,7 +19,13 @@ tasks:
   test:
     desc: Run test suite
     cmds:
-      - uv run --locked pytest {% raw %}{{.CLI_ARGS}}{% endraw %}
+      - uv run --locked pytest {{.CLI_ARGS}}
+
+  build:
+    desc: Build source distribution and wheel into dist/
+    cmds:
+      - rm -rf dist
+      - uv build
 
   check:
     desc: Run full offline check suite

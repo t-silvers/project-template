@@ -1,50 +1,74 @@
 #!/usr/bin/env bash
-# Render a project-template target into a disposable directory and verify all generated checks.
+# Render a project-templates catalog target into a disposable directory and verify all generated checks.
 
 set -euo pipefail
 
 target="${1:-}"
-case "$target" in
-  micro)
-    template="python"
-    profile="micro"
-    project_name="Bus Arrival"
-    ;;
-  standard)
-    template="python"
-    profile="standard"
-    project_name="Smoke Standard"
-    ;;
-  dlt)
-    template="dlt"
-    profile=""
-    project_name="Smoke DLT"
-    ;;
-  *)
-    echo "Usage: $0 <micro|standard|dlt>" >&2
-    exit 2
-    ;;
-esac
+if [ -z "$target" ]; then
+  echo "Usage: $0 <python-base|python-pkg|dlt|dbt|shell|github>" >&2
+  exit 2
+fi
 
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 jactionlint_bin=$(mise -C "$repo_root" which jactionlint)
 zizmor_bin=$(mise -C "$repo_root" which zizmor)
+check_jsonschema_bin=$(mise -C "$repo_root" which check-jsonschema)
+yq_bin=$(mise -C "$repo_root" which yq)
+
+# Enforce 1:1 parity between catalog.yaml entries and copier.yml template choices.
+catalog_names=$("$yq_bin" -r '.templates[].name' "$repo_root/catalog.yaml" | sort)
+copier_choices=$("$yq_bin" -r '.template.choices[]' "$repo_root/copier.yml" | sort)
+if [ "$catalog_names" != "$copier_choices" ]; then
+  echo "catalog.yaml and copier.yml template lists drifted!" >&2
+  diff -u <(printf '%s\n' "$catalog_names") <(printf '%s\n' "$copier_choices") >&2 || true
+  exit 1
+fi
+
+kind=$(TARGET="$target" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .kind' "$repo_root/catalog.yaml")
+if [ -z "$kind" ]; then
+  echo "Unknown catalog target: $target" >&2
+  exit 2
+fi
+
+render_from_catalog() {
+  local name="$1"
+  local out_dir="$2"
+  local args=()
+  while IFS= read -r arg; do
+    args+=("$arg")
+  done < <(TARGET="$name" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .copier_args[]' "$repo_root/catalog.yaml")
+  mise -C "$repo_root" exec -- copier copy --defaults --vcs-ref=HEAD "${args[@]}" "$repo_root" "$out_dir"
+}
+
+run_plumb_fail_closed() {
+  local name="$1"
+  local dir="$2"
+  mise -C "$repo_root" exec -- plumb mise "$dir"
+  if [ "$name" = "dlt" ]; then
+    mise -C "$repo_root" exec -- plumb dlt "$dir"
+  fi
+}
+
+run_generated_checks() {
+  local dir="$1"
+  local state_dir="$2"
+  local trusted_root="$3"
+  (
+    cd -- "$dir"
+    env MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise install
+    if [ -f pyproject.toml ]; then
+      env MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- uv lock
+      env MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- uv sync --locked
+    fi
+    env MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- task check
+  )
+}
 
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
 dest="$tmp/$target"
-copier_args=(
-  --defaults
-  --vcs-ref=HEAD
-  -d template="$template"
-  -d project_name="$project_name"
-)
-if [ -n "$profile" ]; then
-  copier_args+=(-d profile="$profile")
-fi
-
-mise -C "$repo_root" exec -- copier copy "${copier_args[@]}" "$repo_root" "$dest"
+render_from_catalog "$target" "$dest"
 
 test ! -e "$dest/.copier-answers.yml"
 test ! -e "$dest/AGENTS.md"
@@ -52,52 +76,112 @@ test ! -e "$dest/openspec"
 test ! -e "$dest/apm.yml"
 test ! -e "$dest/biome.json"
 test ! -e "$dest/docs"
+test ! -e "$dest/ARCHITECTURE.md"
+
+if [ "$kind" = "overlay" ]; then
+  # Verify overlay renders standalone with zero extra -d args and matches catalog files_created.
+  while IFS= read -r f; do
+    test -f "$dest/$f"
+  done < <(TARGET="$target" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .files_created[]' "$repo_root/catalog.yaml")
+
+  # Verify github overlay composes cleanly onto rendered python-base and shell starters.
+  for base in python-base shell; do
+    combo="$tmp/combo-$base"
+    render_from_catalog "$base" "$combo"
+    while IFS= read -r f; do
+      test ! -e "$combo/$f"
+    done < <(TARGET="$target" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .files_created[]' "$repo_root/catalog.yaml")
+    render_from_catalog "$target" "$combo"
+    while IFS= read -r f; do
+      test -f "$combo/$f"
+    done < <(TARGET="$target" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .files_created[]' "$repo_root/catalog.yaml")
+    git init -q "$combo"
+    run_generated_checks "$combo" "$tmp/mise-state-$base" "$tmp"
+    (
+      cd -- "$combo"
+      "$jactionlint_bin"
+      "$zizmor_bin" --offline .
+      "$check_jsonschema_bin" -v --builtin-schema vendor.renovate renovate.json
+    )
+    run_plumb_fail_closed "$base" "$combo"
+  done
+  exit 0
+fi
+
+# Starter-specific layout assertions.
+test ! -e "$dest/renovate.json"
+test ! -e "$dest/.github"
+test ! -e "$dest/.gitattributes"
+test ! -e "$dest/mise.local.toml"
 
 case "$target" in
-  micro)
-    test ! -e "$dest/ARCHITECTURE.md"
-    test ! -e "$dest/renovate.json"
-    test ! -e "$dest/.github"
-    test ! -e "$dest/.gitattributes"
+  python-base)
+    test -f "$dest/mise.toml"
+    test -f "$dest/pyproject.toml"
+    test -f "$dest/Taskfile.yml"
     ;;
-  standard)
-    test -f "$dest/ARCHITECTURE.md"
-    test -f "$dest/renovate.json"
-    test -f "$dest/.github/workflows/ci.yml"
-    test ! -e "$dest/.github/jactionlint.yaml"
-    test -f "$dest/.gitattributes"
+  python-pkg)
+    test -f "$dest/mise.toml"
+    test -f "$dest/pyproject.toml"
+    test -f "$dest/Taskfile.yml"
+    test -f "$dest/src/smoke_pkg/py.typed"
     ;;
   dlt)
     test ! -e "$dest/__init__.py"
     test ! -e "$dest/.dlt/secrets.toml"
     test -f "$dest/.dlt/config.toml"
     test -f "$dest/.dlt/secrets.toml.example"
+    test -f "$dest/mise.toml"
     test -f "$dest/mise.dev.toml"
     test -f "$dest/pipeline.py"
     test -f "$dest/sources/__init__.py"
     ;;
+  dbt)
+    test -f "$dest/mise.toml"
+    test -f "$dest/mise.dev.toml"
+    test -f "$dest/dbt_project.yml"
+    test -f "$dest/profiles.yml"
+    test -f "$dest/models/example/smoke_model.sql"
+    test -f "$dest/models/example/schema.yml"
+    ;;
+  shell)
+    test -f "$dest/mise.toml"
+    test -x "$dest/bin/smoke-shell"
+    test -f "$dest/tests/smoke.bats"
+    if grep -Eq 'python|uv|pypi:' "$dest/mise.toml"; then
+      echo "shell starter mise.toml must remain Python-free" >&2
+      exit 1
+    fi
+    ;;
 esac
 
 git init -q "$dest"
+run_generated_checks "$dest" "$tmp/mise-state" "$tmp"
 
 (
   cd -- "$dest"
-  export MISE_STATE_DIR="$tmp/mise-state"
-  export MISE_TRUSTED_CONFIG_PATHS="$tmp"
-
-  mise exec -- uv lock
-  mise exec -- uv sync --locked
-  mise exec -- task check
-  if [ "$target" = "dlt" ]; then
-    mise -E dev exec -- python -c '
+  case "$target" in
+    python-pkg)
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task build
+      test -n "$(find dist -name '*.whl' -print -quit)"
+      test -n "$(find dist -name '*.tar.gz' -print -quit)"
+      ;;
+    dlt)
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise -E dev exec -- python -c '
 import os
 assert os.environ["DLT_DATA_DIR"].endswith("/data/scratch"), os.environ["DLT_DATA_DIR"]
 assert os.environ["DLT_LOCAL_DIR"].endswith("/data/scratch"), os.environ["DLT_LOCAL_DIR"]
 assert os.environ["PIPELINES__SMOKE_DLT__REFRESH"] == "drop_sources"
 '
-  fi
-  if [ "$target" = "standard" ]; then
-    "$jactionlint_bin"
-    "$zizmor_bin" --offline .
-  fi
+      ;;
+    dbt)
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise -E dev exec -- python -c '
+import os
+assert os.environ["DBT_DUCKDB_PATH"].endswith("/data/scratch/dev.duckdb"), os.environ["DBT_DUCKDB_PATH"]
+assert os.environ["DBT_TARGET"] == "dev"
+'
+      ;;
+  esac
 )
+
+run_plumb_fail_closed "$target" "$dest"

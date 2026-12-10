@@ -1,0 +1,21 @@
+# {{ project_name | trim }}
+{%- if description | trim %}
+
+{{ description | trim }}
+{%- endif %}
+
+## Setup
+
+```sh
+mise trust && mise install
+uv sync --locked
+```
+
+Put machine-specific external paths in gitignored `mise.local.toml` (`[vars] data_dir = ...`) and per-machine dev overrides in `mise.dev.local.toml`.
+
+## Usage
+
+```sh
+task build:dev
+task check
+```

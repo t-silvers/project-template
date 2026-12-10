@@ -1,0 +1,6 @@
+.DS_Store
+.task/
+.agents/
+mise.local.toml
+mise.*.local.toml
+.miserc.local.toml

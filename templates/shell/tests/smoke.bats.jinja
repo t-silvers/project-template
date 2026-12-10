@@ -1,0 +1,11 @@
+#!/usr/bin/env bats
+
+setup() {
+  PROJECT_ROOT="$(cd -- "${BATS_TEST_DIRNAME}/.." && pwd -P)"
+}
+
+@test "{{ project_slug }} runs cleanly with default argument" {
+  run "${PROJECT_ROOT}/bin/{{ project_slug }}"
+  [ "$status" -eq 0 ]
+  [ "$output" = "{{ project_slug }}" ]
+}

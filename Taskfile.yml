@@ -15,6 +15,7 @@ tasks:
       - check-jsonschema -v --builtin-schema vendor.renovate renovate.json
       - mise fmt --check
       - bash -n scripts/smoke.sh
+      - shellcheck scripts/smoke.sh
       - jactionlint
       - zizmor --offline .
 
@@ -24,8 +25,11 @@ tasks:
       - task: lint
 
   smoke:
-    desc: Render all template targets into temp dirs and run generated checks
+    desc: Render all catalog targets into temp dirs and run generated checks
     cmds:
-      - ./scripts/smoke.sh micro
-      - ./scripts/smoke.sh standard
+      - ./scripts/smoke.sh python-base
+      - ./scripts/smoke.sh python-pkg
       - ./scripts/smoke.sh dlt
+      - ./scripts/smoke.sh dbt
+      - ./scripts/smoke.sh shell
+      - ./scripts/smoke.sh github

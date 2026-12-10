@@ -1,0 +1,28 @@
+version: '3'
+
+tasks:
+  format:
+    desc: Format shell scripts, Bats tests, and mise.toml
+    cmds:
+      - shfmt -w -i 2 -ci bin
+      - shfmt -ln bats -w -i 2 -ci tests
+      - mise fmt
+
+  lint:
+    desc: Run formatting, ShellCheck, and mise.toml checks
+    cmds:
+      - mise fmt --check
+      - shfmt -d -i 2 -ci bin
+      - shfmt -ln bats -d -i 2 -ci tests
+      - shellcheck bin/*
+
+  test:
+    desc: Run Bats test suite
+    cmds:
+      - bats tests {{.CLI_ARGS}}
+
+  check:
+    desc: Run full offline check suite
+    cmds:
+      - task: lint
+      - task: test
