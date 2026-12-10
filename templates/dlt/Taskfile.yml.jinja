@@ -23,9 +23,14 @@ tasks:
       - dlt pipeline {{ pipeline_name }} abort-packages
 
   clean:dev:
-    desc: Remove scratch dev destination and pipeline state
+    desc: Remove scratch dev destination and pipeline state (requires MISE_ENV=dev)
+    preconditions:
+      - sh: '[ "${MISE_ENV:-}" = "dev" ]'
+        msg: 'Refusing clean:dev outside MISE_ENV=dev (run via `mise -E dev exec -- task clean:dev`).'
+      - sh: 'case "${DLT_DATA_DIR:-}" in */scratch) true ;; *) false ;; esac'
+        msg: 'Refusing clean:dev unless DLT_DATA_DIR ends with /scratch.'
     cmds:
-      - rm -rf "$DATA_DIR/scratch"
+      - rm -rf "${DLT_DATA_DIR:?}"
 
   format:
     desc: Format Python files and mise configs

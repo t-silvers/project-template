@@ -28,7 +28,7 @@ templates:
   - name: dlt
     kind: starter
     when_to_use: Standalone OSS dlt extract-load pipeline with custom Python sources, schema evolution, and DuckDB dev/prod mise isolation.
-    when_not_to_use: Trivial one-shot table copies where a single CLI call suffices (e.g. ingestr), or pure SQL transformations (use dbt).
+    when_not_to_use: Trivial one-shot table copies where a single CLI call suffices (e.g. ingestr), pure SQL transformations (use dbt), or brownfield multi-layer src/ packages that only embed dlt internally (keep python-base or extract a standalone dlt subproject rather than adding a decorative .dlt/config.toml).
     alternatives:
       - ingestr
       - dbt
