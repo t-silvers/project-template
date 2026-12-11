@@ -22,6 +22,12 @@ tasks:
     cmds:
       - uv run --locked pytest {{.CLI_ARGS}}
 
+  build:
+    desc: Build wheel and sdist distributions
+    cmds:
+      - rm -rf dist
+      - uv build
+
   check:
     desc: Run full offline check suite
     cmds:

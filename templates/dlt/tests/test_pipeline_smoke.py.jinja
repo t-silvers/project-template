@@ -9,37 +9,52 @@ import pytest
 from pipeline import run
 
 
+class _WarningCapture(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(level=logging.WARNING)
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.messages.append(record.getMessage())
+
+
 def test_dlt_plumbing_persists_load(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    caplog.set_level(logging.WARNING, logger="dlt")
     monkeypatch.setenv("DLT_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("DLT_LOCAL_DIR", str(tmp_path))
     monkeypatch.delenv("DESTINATION__DUCKDB__CREDENTIALS", raising=False)
     monkeypatch.delenv("PIPELINES__SMOKE_TEST__REFRESH", raising=False)
 
-    @dlt.resource(name="items", write_disposition="replace")
-    def items():
-        yield [{"id": 1, "value": "ok"}]
+    # dlt sets logger.propagate = False on logging.getLogger("dlt"), so pytest's
+    # root-attached caplog misses dlt records; attach directly to the dlt logger.
+    dlt_logger = logging.getLogger("dlt")
+    capture = _WarningCapture()
+    dlt_logger.addHandler(capture)
+    p = None
+    try:
 
-    info = run(
-        items(),
-        pipeline_name="smoke_test",
-        destination="duckdb",
-        dataset_name="smoke",
-    )
-    assert not info.has_failed_jobs
-    assert (tmp_path / "smoke_test.duckdb").is_file()
+        @dlt.resource(name="items", write_disposition="replace")
+        def items():
+            yield [{"id": 1, "value": "ok"}]
 
-    p = dlt.attach(pipeline_name="smoke_test")
-    ds = p.dataset()
-    assert ds["_dlt_loads"].select("status").fetchall() == [(0,)]
-    assert ds["items"].select("id", "value").fetchall() == [(1, "ok")]
-    dlt_warnings = [
-        rec.getMessage()
-        for rec in caplog.records
-        if rec.name.startswith("dlt") and rec.levelno >= logging.WARNING
-    ]
-    assert dlt_warnings == []
+        info = run(
+            items(),
+            pipeline_name="smoke_test",
+            destination="duckdb",
+            dataset_name="smoke",
+        )
+        assert not info.has_failed_jobs
+        assert (tmp_path / "smoke_test.duckdb").is_file()
+
+        p = dlt.attach(pipeline_name="smoke_test", dataset_name="smoke")
+        ds = p.dataset()
+        assert ds["_dlt_loads"].select("status").fetchall() == [(0,)]
+        assert ds["items"].select("id", "value").fetchall() == [(1, "ok")]
+    finally:
+        if p is not None:
+            p.deactivate()
+        dlt_logger.removeHandler(capture)
+
+    assert capture.messages == []

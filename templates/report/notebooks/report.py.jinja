@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.18.0"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium")
 
 
@@ -13,8 +13,10 @@ def _():
 
 @app.cell
 def _(mo):
+    {%- set clean_title = project_name | trim %}
+    _title = {% if clean_title.count('"') > clean_title.count("'") %}'{{ clean_title | replace("\\", "\\\\") | replace("'", "\\'") }}'{% else %}{{ clean_title | to_json }}{% endif %}
     summary = "Reproducible report ready."
-    mo.md(f"# {{ project_name }}\n\n{summary}")
+    mo.md(f"# {_title}\n\n{summary}")
     return (summary,)
 
 

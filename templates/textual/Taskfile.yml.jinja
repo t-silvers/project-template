@@ -23,6 +23,7 @@ tasks:
 
   run:
     desc: Launch the Textual application
+    interactive: true
     cmds:
       - uv run --locked {{ project_slug }} {% raw %}{{.CLI_ARGS}}{% endraw %}
 

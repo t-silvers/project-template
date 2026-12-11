@@ -1,6 +1,22 @@
+{%- macro tex_escape(s) -%}
+{%- for ch in s -%}
+{%- if ch == '\\' -%}\textbackslash{}
+{%- elif ch == '{' -%}\{
+{%- elif ch == '}' -%}\}
+{%- elif ch == '&' -%}\&
+{%- elif ch == '%' -%}\%
+{%- elif ch == '$' -%}\$
+{%- elif ch == '#' -%}\#
+{%- elif ch == '_' -%}\_
+{%- elif ch == '^' -%}\textasciicircum{}
+{%- elif ch == '~' -%}\textasciitilde{}
+{%- else -%}{{ ch }}
+{%- endif -%}
+{%- endfor -%}
+{%- endmacro -%}
 \documentclass{article}
 
-\title{{ '{' }}{{ project_name }}{{ '}' }}
+\title{{ '{' }}{{ tex_escape(project_name | trim) }}{{ '}' }}
 \author{}
 \date{}
 
@@ -8,6 +24,6 @@
 \maketitle
 
 \section{Overview}
-{{ (description | trim) or "Reproducible analysis report." }}
+{{ tex_escape((description | trim) or "Reproducible analysis report.") }}
 
 \end{document}

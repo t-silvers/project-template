@@ -15,7 +15,7 @@ tasks:
   clean:dev:
     desc: Remove scratch dev DuckDB and dbt target artifacts
     cmds:
-      - rm -rf "$DATA_DIR/scratch" target
+      - mise -E dev exec -- sh -c 'rm -rf "${DATA_DIR:?}/scratch" target'
 
   format:
     desc: Format mise configs

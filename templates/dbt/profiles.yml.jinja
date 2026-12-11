@@ -1,4 +1,4 @@
-{{ dbt_project_name }}:
+'{{ dbt_project_name }}':
   target: "{% raw %}{{ env_var('DBT_TARGET', 'dev') }}{% endraw %}"
   outputs:
     dev:

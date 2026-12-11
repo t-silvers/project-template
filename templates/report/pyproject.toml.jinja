@@ -5,7 +5,7 @@ description = {{ ((description | trim) or (project_name | trim)) | to_json }}
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-  "marimo>=0.18",
+  "marimo>=0.26.0",
 ]
 
 [dependency-groups]
@@ -21,7 +21,11 @@ target-version = "py314"
 extend-exclude = [".agents", "build"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Marimo cells use trailing bare expressions for reactive display output.
+"notebooks/**/*.py" = ["B018"]
 
 [tool.ty.src]
 exclude = [".agents", "build"]

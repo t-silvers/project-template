@@ -8,7 +8,8 @@ from textual.widgets import Footer, Header, Static
 class MainApp(App[None]):
     """Minimal Textual application scaffold."""
 
-    TITLE = {{ (project_name | trim) | to_json }}
+    {% set clean_title = project_name | trim -%}
+    TITLE = {% if clean_title.count('"') > clean_title.count("'") %}'{{ clean_title | replace("\\", "\\\\") | replace("'", "\\'") }}'{% else %}{{ clean_title | to_json }}{% endif %}
     BINDINGS: ClassVar[list[BindingType]] = [("q", "quit", "Quit")]
 
     def compose(self) -> ComposeResult:

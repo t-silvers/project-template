@@ -1,9 +1,9 @@
-import jax
+import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
 
-@jax.jit
+@eqx.filter_jit
 def quadratic_energy(x: Float[Array, " n"]) -> Float[Array, ""]:
     """Return 0.5 * ||x||_2^2 in FP64."""
     return 0.5 * jnp.sum(x * x)

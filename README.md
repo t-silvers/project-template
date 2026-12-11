@@ -64,11 +64,11 @@ See [`catalog.yaml`](catalog.yaml) for machine-readable routing metadata (`kind`
 1. Ensure `<dest>` is empty (or contains only `.git/`), then render the starter: `copier copy --defaults gh:t-silvers/project-templates <dest> -d template=<starter> -d project_name="..."`
 2. Optionally compose the `github` overlay if none of its `files_created` exist yet: `copier copy --defaults gh:t-silvers/project-templates <dest> -d template=github`
 3. Initialize Git (if needed) and trust/install tools: `cd <dest> && git init && mise trust && mise install`
-4. For Python/`dlt`/`dbt` starters, generate `uv.lock` and sync `.venv`: `uv lock && uv sync --locked`
+4. For Python-based starters (`python-base`, `python-pkg`, `dlt`, `dbt`, `report`, `jax`, `textual`), generate `uv.lock` and sync `.venv`: `uv sync` (then `uv sync --locked` in fresh clones)
 5. Verify local-equals-CI checks are green before writing feature code: `task check`
 
 > [!NOTE]
-> Generated `github` overlay files (`.github/workflows/ci.yml` and `renovate.json`) reference the public [`t-silvers/github-actions`](https://github.com/t-silvers/github-actions) reusable workflow and Renovate preset. Starter `Taskfile.yml` files expose strictly repo-local primitives (`format`, `lint`, `test`, `check`, minimal domain verbs) and remain free of personal binaries (`plumb`) and agent tooling (`AGENTS.md`, `openspec/`, `apm.yml`, `.swamp/`).
+> Generated `github` overlay files (`.github/workflows/ci.yml` and `renovate.json`) reference the public [`t-silvers/github-actions`](https://github.com/t-silvers/github-actions) reusable workflow and Renovate preset. Starter `Taskfile.yml` files expose strictly repo-local primitives (`format`, `lint`, `test`, `check`, minimal domain verbs) and remain free of personal binaries (`plumb`) and agent tooling (`AGENTS.md`, `openspec/`, `apm.yml`).
 
 ## Layout & Invariants
 

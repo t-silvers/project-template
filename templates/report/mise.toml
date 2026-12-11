@@ -23,7 +23,6 @@ data_dir = "{{ config_root }}/data"
 
 [env]
 DATA_DIR = "{{ vars.data_dir }}"
-DO_NOT_TRACK = "1"
 PYTHONDONTWRITEBYTECODE = "1"
 UV_PYTHON_PREFERENCE = "only-system"
 OMP_NUM_THREADS = "1"

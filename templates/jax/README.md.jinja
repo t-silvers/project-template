@@ -1,4 +1,4 @@
-# {{ project_name }}
+# {{ project_name | trim }}
 
 {{ (description | trim) or "Pure FP64 JAX numerical library." }}
 
@@ -9,4 +9,5 @@ mise trust
 mise install
 uv sync
 task check
+task build
 ```

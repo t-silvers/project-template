@@ -43,11 +43,11 @@ render_from_catalog() {
 run_plumb_fail_closed() {
   local name="$1"
   local dir="$2"
-  mise -C "$repo_root" exec -- plumb mise "$dir"
+  env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb mise "$dir"
   if [ "$name" = "dlt" ]; then
-    mise -C "$repo_root" exec -- plumb dlt "$dir"
+    env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb dlt "$dir"
   elif [ "$name" = "dbt" ]; then
-    mise -C "$repo_root" exec -- plumb dbt "$dir"
+    env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb dbt "$dir"
   fi
 }
 
@@ -57,12 +57,12 @@ run_generated_checks() {
   local trusted_root="$3"
   (
     cd -- "$dir"
-    env MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise install
+    env -u DLT_DATA_DIR -u MISE_ENV MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise install
     if [ -f pyproject.toml ]; then
-      env MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- uv lock
-      env MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- uv sync --locked
+      env -u DLT_DATA_DIR -u MISE_ENV MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- uv lock
+      env -u DLT_DATA_DIR -u MISE_ENV MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- uv sync --locked
     fi
-    env MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- task check
+    env -u DLT_DATA_DIR -u MISE_ENV MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- task check
   )
 }
 
@@ -158,6 +158,7 @@ case "$target" in
     test -f "$dest/pyproject.toml"
     test -f "$dest/Taskfile.yml"
     test -f "$dest/src/smoke_jax/core.py"
+    test -f "$dest/src/smoke_jax/py.typed"
     ;;
   textual)
     test -f "$dest/mise.toml"
@@ -177,6 +178,8 @@ case "$target" in
 esac
 
 git init -q "$dest"
+git -C "$dest" add -A
+git -C "$dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
 run_generated_checks "$dest" "$tmp/mise-state" "$tmp"
 
 (
@@ -205,17 +208,45 @@ assert os.environ["DBT_TARGET"] == "dev"
     report)
       env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task notebook:export
       test -f build/report.html
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task paper:build
       test -f build/main.pdf
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task paper:clean
+      test ! -e build/main.pdf
+      test -f build/report.html
       ;;
     jax)
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task build
+      test -n "$(find dist -name '*.whl' -print -quit)"
+      test -n "$(find dist -name '*.tar.gz' -print -quit)"
       env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- python -c '
 import os
 assert os.environ["JAX_ENABLE_X64"] == "true", os.environ["JAX_ENABLE_X64"]
 assert os.environ["JAX_COMPILATION_CACHE_DIR"].endswith("/.local/jax-cache")
 '
       ;;
+    textual)
+      test -x .venv/bin/smoke-textual
+      ;;
   esac
+  # Ensure generated build/test/cache artifacts are fully covered by .gitignore (only uv.lock may be untracked).
+  dirty=$(git status --porcelain | grep -v '^?? uv\.lock$' || true)
+  if [ -n "$dirty" ]; then
+    echo "Unexpected untracked or modified files after checks in $target:" >&2
+    printf '%s\n' "$dirty" >&2
+    exit 1
+  fi
 )
+
+# Verify special-character escaping (quotes, LaTeX metacharacters) on report and textual starters.
+if [ "$target" = "report" ] || [ "$target" = "textual" ]; then
+  edge="$tmp/$target-edge"
+  # shellcheck disable=SC2016
+  mise -C "$repo_root" exec -- copier copy --defaults --vcs-ref=HEAD \
+    -d "template=$target" \
+    -d 'project_name=R&D_2026 "Quoted" Bob'\''s 95% #1 ~^ {v2}' \
+    -d 'description=Edge $10 & 50% #2 _test_ \path {ok}' \
+    "$repo_root" "$edge"
+  git init -q "$edge"
+  run_generated_checks "$edge" "$tmp/mise-state-$target-edge" "$tmp"
+fi
 
 run_plumb_fail_closed "$target" "$dest"

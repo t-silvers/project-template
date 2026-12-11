@@ -1,6 +1,9 @@
-# {{ project_name }}
+# {{ project_name | trim }}
 
 {{ (description | trim) or "Reproducible marimo notebook and LaTeX report." }}
+
+> [!NOTE]
+> `tinytex` via `mise` supports macOS (arm64/x86_64) and Linux `x86_64` (not Linux `arm64`).
 
 ## Quickstart
 

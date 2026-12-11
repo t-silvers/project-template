@@ -15,7 +15,7 @@ tasks:
       - ruff check .
       - ruff format --check .
       - ty check
-      - uv run --locked marimo check notebooks/report.py
+      - uv run --locked marimo check notebooks
 
   test:
     desc: Run test suite
@@ -40,12 +40,18 @@ tasks:
       - latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build paper/main.tex
 
   paper:clean:
-    desc: Remove build artifacts
+    desc: Remove compiled LaTeX artifacts (preserving exported notebooks)
+    cmds:
+      - rm -f build/main.*
+
+  clean:
+    desc: Remove all build artifacts
     cmds:
       - rm -rf build
 
   check:
-    desc: Run full offline check suite
+    desc: Run full offline check suite (lint, tests, and LaTeX build)
     cmds:
       - task: lint
       - task: test
+      - task: paper:build

@@ -4,23 +4,23 @@ tasks:
   load:
     desc: Run dlt pipeline into configured destination
     cmds:
-      - python pipeline.py {% raw %}{{.CLI_ARGS}}{% endraw %}
+      - uv run --locked python pipeline.py {% raw %}{{.CLI_ARGS}}{% endraw %}
 
   load:dev:
     desc: Run dlt pipeline in mise dev environment (scratch data + refresh=drop_sources)
     cmds:
-      - mise -E dev exec -- python pipeline.py {% raw %}{{.CLI_ARGS}}{% endraw %}
+      - mise -E dev exec -- uv run --locked python pipeline.py {% raw %}{{.CLI_ARGS}}{% endraw %}
 
   info:
     desc: Show dlt pipeline state and last run trace (honors active mise environment)
     cmds:
-      - dlt pipeline {{ pipeline_name }} info
-      - dlt pipeline {{ pipeline_name }} trace
+      - uv run --locked dlt pipeline {{ pipeline_name }} info
+      - uv run --locked dlt pipeline {{ pipeline_name }} trace
 
   abort:
     desc: Safely abort pending/failed dlt load packages (honors active mise environment)
     cmds:
-      - dlt pipeline {{ pipeline_name }} abort-packages
+      - uv run --locked dlt pipeline {{ pipeline_name }} abort-packages
 
   clean:dev:
     desc: Remove scratch dev destination and pipeline state (requires MISE_ENV=dev)
@@ -50,7 +50,7 @@ tasks:
   test:
     desc: Run test suite
     cmds:
-      - pytest {% raw %}{{.CLI_ARGS}}{% endraw %}
+      - uv run --locked pytest {% raw %}{{.CLI_ARGS}}{% endraw %}
 
   check:
     desc: Run full offline check suite

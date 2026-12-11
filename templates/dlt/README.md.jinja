@@ -8,7 +8,7 @@
 
 ```sh
 mise trust && mise install
-uv sync --locked
+uv sync
 ```
 
 Put machine-specific external paths in gitignored `mise.local.toml` (`[vars] data_dir = ...`), per-machine dev overrides in `mise.dev.local.toml`, and secrets in gitignored `.dlt/secrets.toml` (see `.dlt/secrets.toml.example`).
