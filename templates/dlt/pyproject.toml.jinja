@@ -24,6 +24,10 @@ packages = ["sources"]
 target-version = "py314"
 extend-exclude = [".agents"]
 
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PLC0415"]
+ignore = ["E501"]
+
 [tool.ty.src]
 exclude = [".agents"]
 

@@ -1,5 +1,6 @@
 """Stage 1 plumbing smoke test for {{ project_slug }}."""
 
+import logging
 from pathlib import Path
 
 import dlt
@@ -9,8 +10,11 @@ from pipeline import run
 
 
 def test_dlt_plumbing_persists_load(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
+    caplog.set_level(logging.WARNING, logger="dlt")
     monkeypatch.setenv("DLT_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("DLT_LOCAL_DIR", str(tmp_path))
     monkeypatch.delenv("DESTINATION__DUCKDB__CREDENTIALS", raising=False)
@@ -33,3 +37,9 @@ def test_dlt_plumbing_persists_load(
     ds = p.dataset()
     assert ds["_dlt_loads"].select("status").fetchall() == [(0,)]
     assert ds["items"].select("id", "value").fetchall() == [(1, "ok")]
+    dlt_warnings = [
+        rec.getMessage()
+        for rec in caplog.records
+        if rec.name.startswith("dlt") and rec.levelno >= logging.WARNING
+    ]
+    assert dlt_warnings == []

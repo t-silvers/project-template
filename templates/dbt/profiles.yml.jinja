@@ -4,8 +4,24 @@
     dev:
       type: duckdb
       path: "{% raw %}{{ env_var('DBT_DUCKDB_PATH') }}{% endraw %}"
-      threads: 4
+      threads: "{% raw %}{{ env_var('DBT_THREADS', '2') | int }}{% endraw %}"
+    lake:
+      type: duckdb
+      path: ":memory:"
+      database: lake
+      threads: "{% raw %}{{ env_var('DBT_THREADS', '2') | int }}{% endraw %}"
+      extensions:
+        - ducklake
+      attach:
+        - path: "ducklake:{% raw %}{{ env_var('DUCKLAKE_CATALOG') }}{% endraw %}"
+          alias: lake
+          options:
+            data_path: "{% raw %}{{ env_var('DUCKLAKE_STORAGE_DIR') }}{% endraw %}"
+    motherduck:
+      type: duckdb
+      path: "md:{% raw %}{{ env_var('MOTHERDUCK_DB', 'main') }}{% endraw %}"
+      threads: "{% raw %}{{ env_var('DBT_THREADS', '4') | int }}{% endraw %}"
     prod:
       type: duckdb
       path: "{% raw %}{{ env_var('DBT_DUCKDB_PATH') }}{% endraw %}"
-      threads: 4
+      threads: "{% raw %}{{ env_var('DBT_THREADS', '4') | int }}{% endraw %}"
