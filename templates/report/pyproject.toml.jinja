@@ -1,0 +1,32 @@
+[project]
+name = "{{ project_slug }}"
+version = "0.1.0"
+description = {{ ((description | trim) or (project_name | trim)) | to_json }}
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+  "marimo>=0.18",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+extend-exclude = [".agents", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ty.src]
+exclude = [".agents", "build"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--strict-markers", "--strict-config"]

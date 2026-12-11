@@ -1,0 +1,21 @@
+from typing import ClassVar
+
+from textual.app import App, ComposeResult
+from textual.binding import BindingType
+from textual.widgets import Footer, Header, Static
+
+
+class MainApp(App[None]):
+    """Minimal Textual application scaffold."""
+
+    TITLE = {{ (project_name | trim) | to_json }}
+    BINDINGS: ClassVar[list[BindingType]] = [("q", "quit", "Quit")]
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        yield Static("Ready.", id="status")
+        yield Footer()
+
+
+def main() -> None:
+    MainApp().run()

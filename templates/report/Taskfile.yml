@@ -1,0 +1,51 @@
+version: '3'
+
+tasks:
+  format:
+    desc: Format Python files and mise.toml
+    cmds:
+      - ruff format .
+      - mise fmt
+
+  lint:
+    desc: Run formatting, schema, lint, type, and marimo checks
+    cmds:
+      - check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml
+      - mise fmt --check
+      - ruff check .
+      - ruff format --check .
+      - ty check
+      - uv run --locked marimo check notebooks/report.py
+
+  test:
+    desc: Run test suite
+    cmds:
+      - uv run --locked pytest {{.CLI_ARGS}}
+
+  notebook:
+    desc: Open the interactive marimo report notebook
+    cmds:
+      - uv run --locked marimo edit notebooks/report.py {{.CLI_ARGS}}
+
+  notebook:export:
+    desc: Export the marimo notebook to static HTML under build/
+    cmds:
+      - mkdir -p build
+      - uv run --locked marimo export html notebooks/report.py -o build/report.html
+
+  paper:build:
+    desc: Compile paper/main.tex into build/main.pdf via latexmk
+    cmds:
+      - mkdir -p build
+      - latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build paper/main.tex
+
+  paper:clean:
+    desc: Remove build artifacts
+    cmds:
+      - rm -rf build
+
+  check:
+    desc: Run full offline check suite
+    cmds:
+      - task: lint
+      - task: test

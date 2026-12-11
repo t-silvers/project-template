@@ -1,0 +1,20 @@
+# {{ project_name }}
+
+{{ (description | trim) or "Reproducible marimo notebook and LaTeX report." }}
+
+## Quickstart
+
+```sh
+mise trust
+mise install
+uv sync
+task check
+```
+
+## Report Targets
+
+```sh
+task notebook         # Interactive marimo editor
+task notebook:export  # Export notebooks/report.py -> build/report.html
+task paper:build      # Compile paper/main.tex -> build/main.pdf
+```

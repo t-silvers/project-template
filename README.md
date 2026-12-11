@@ -25,6 +25,15 @@ copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dlt -d 
 # Standalone dbt-duckdb SQL transformation project
 copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dbt -d project_name="Warehouse Models"
 
+# Reproducible marimo notebook + LaTeX report
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=report -d project_name="Analysis Report"
+
+# Pure FP64 JAX scientific Python library
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=jax -d project_name="My Solver"
+
+# Typed Textual terminal UI application
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=textual -d project_name="My TUI"
+
 # Python-free Bash utility (Bats + ShellCheck + shfmt)
 copier copy --defaults gh:t-silvers/project-templates <dest> -d template=shell -d project_name="My Tool"
 ```
@@ -39,16 +48,16 @@ copier copy --defaults gh:t-silvers/project-templates <repo-dir> -d template=git
 
 See [`catalog.yaml`](catalog.yaml) for machine-readable routing metadata (`kind`, `when_to_use`, `when_not_to_use`, `alternatives`, `copier_args`, `files_created`).
 
-| Question           | Default        | Scope                       | Description                                                                               |
-| :----------------- | :------------- | :-------------------------- | :---------------------------------------------------------------------------------------- |
-| `template`         | `python-base`  | all                         | Starters: `python-base`, `python-pkg`, `dlt`, `dbt`, `shell`; Overlay: `github`           |
-| `project_name`     | _(required)_   | starters (`!= github`)      | Human-readable single-line project name                                                   |
-| `project_slug`     | _(kebab-case)_ | starters (`!= github`)      | Repository and distribution slug                                                          |
-| `description`      | `""`           | starters (`!= github`)      | Short single-line project description                                                     |
-| `package_name`     | _(snake_case)_ | `python-base`, `python-pkg` | Python import package name under `src/` (auto-prefixes digit-leading names with `pkg_`)   |
-| `pipeline_name`    | _(snake_case)_ | `dlt`                       | Default `dlt` pipeline name                                                               |
-| `dataset_name`     | `raw`          | `dlt`                       | Default destination dataset/schema name (must differ from DuckDB stems `warehouse`/`dev`) |
-| `dbt_project_name` | _(snake_case)_ | `dbt`                       | Default `dbt` project and profile name                                                    |
+| Question           | Default        | Scope                                         | Description                                                                                                 |
+| :----------------- | :------------- | :-------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
+| `template`         | `python-base`  | all                                           | Starters: `python-base`, `python-pkg`, `dlt`, `dbt`, `report`, `jax`, `textual`, `shell`; Overlay: `github` |
+| `project_name`     | _(required)_   | starters (`!= github`)                        | Human-readable single-line project name                                                                     |
+| `project_slug`     | _(kebab-case)_ | starters (`!= github`)                        | Repository and distribution slug                                                                            |
+| `description`      | `""`           | starters (`!= github`)                        | Short single-line project description                                                                       |
+| `package_name`     | _(snake_case)_ | `python-base`, `python-pkg`, `jax`, `textual` | Python import package name under `src/` (auto-prefixes digit-leading names with `pkg_`)                     |
+| `pipeline_name`    | _(snake_case)_ | `dlt`                                         | Default `dlt` pipeline name                                                                                 |
+| `dataset_name`     | `raw`          | `dlt`                                         | Default destination dataset/schema name (must differ from DuckDB stems `warehouse`/`dev`)                   |
+| `dbt_project_name` | _(snake_case)_ | `dbt`                                         | Default `dbt` project and profile name                                                                      |
 
 ## Day-0 Onboarding Checklist
 
@@ -65,9 +74,9 @@ See [`catalog.yaml`](catalog.yaml) for machine-readable routing metadata (`kind`
 
 - [`copier.yml`](copier.yml) — Template selector (`_subdirectory: 'templates/{{ template }}'`) and guarded questions (pure static rendering; zero `_tasks`, `_jinja_extensions`, `_migrations`, or `.copier-answers.yml`).
 - [`catalog.yaml`](catalog.yaml) — Machine-readable catalog verified 1:1 against `copier.yml` and executed directly by [`scripts/smoke.sh`](scripts/smoke.sh).
-- `templates/{python-base,python-pkg,dlt,dbt,shell}/` — Minimal Day-0 starters with plain (non-`.jinja`) `mise.toml` for native Renovate updates.
+- `templates/{python-base,python-pkg,dlt,dbt,report,jax,textual,shell}/` — Minimal Day-0 starters with plain (non-`.jinja`) `mise.toml` for native Renovate updates.
 - `templates/github/` — Zero-collision CI/Renovate overlay with plain `.github/workflows/ci.yml`.
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — Reusable CI plus 6-target smoke matrix (including fail-closed `plumb check`).
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — Reusable CI plus 9-target smoke matrix (including fail-closed `plumb check`).
 
 ## Verification
 

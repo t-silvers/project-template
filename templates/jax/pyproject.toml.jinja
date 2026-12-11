@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "{{ project_slug }}"
+version = "0.1.0"
+description = {{ ((description | trim) or (project_name | trim)) | to_json }}
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+  "equinox>=0.13.8",
+  "jax>=0.12.1",
+  "jaxtyping>=0.3.11",
+]
+
+[dependency-groups]
+dev = [
+  "import-linter>=2.17",
+  "pytest>=8.3.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ package_name }}"]
+
+[tool.ruff]
+target-version = "py314"
+extend-exclude = [".agents"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PLC0415"]
+# jaxtyping shape annotations use string literals like Float[Array, " n"]
+ignore = ["F722"]
+
+[tool.ty.src]
+exclude = [".agents"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+
+[tool.importlinter]
+root_package = "{{ package_name }}"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Core JAX math stays independent of caller and I/O infrastructure"
+type = "forbidden"
+source_modules = ["{{ package_name }}"]
+forbidden_modules = [
+  "pandas",
+  "duckdb",
+  "dlt",
+  "dbt",
+  "dagster",
+]

@@ -10,13 +10,16 @@ _exclude:
 
 template:
   type: str
-  help: 'Template to scaffold (starters: python-base, python-pkg, dlt, dbt, shell; overlay: github)'
+  help: 'Template to scaffold (starters: python-base, python-pkg, dlt, dbt, report, jax, textual, shell; overlay: github)'
   default: python-base
   choices:
     - python-base
     - python-pkg
     - dlt
     - dbt
+    - report
+    - jax
+    - textual
     - shell
     - github
 
@@ -42,7 +45,7 @@ description:
 
 package_name:
   type: str
-  when: "{{ template in ['python-base', 'python-pkg'] }}"
+  when: "{{ template in ['python-base', 'python-pkg', 'jax', 'textual'] }}"
   help: Python import package name (snake_case)
   default: "{{ project_slug | replace('-', '_') | regex_replace('^(?=[0-9])', 'pkg_') }}"
   validator: "{% if not (package_name | regex_search('\\\\A[a-z_][a-z0-9_]*\\\\Z')) or package_name.startswith('__') or package_name in ['pytest','test','tests','False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'] %}Must be a valid lowercase Python identifier (no leading '__', not 'pytest'/'test'/'tests', and not a Python keyword).{% endif %}"

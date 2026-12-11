@@ -1,0 +1,14 @@
+import jax
+import jax.numpy as jnp
+
+from {{ package_name }} import quadratic_energy
+
+
+def test_fp64_jit_and_grad() -> None:
+    x = jnp.array([3.0, 4.0])
+    assert x.dtype == jnp.float64
+    value = quadratic_energy(x)
+    assert value.dtype == jnp.float64
+    assert float(value) == 12.5
+    grad = jax.grad(quadratic_energy)(x)
+    assert jnp.allclose(grad, x)

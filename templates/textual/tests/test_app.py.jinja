@@ -1,0 +1,12 @@
+from textual.widgets import Static
+
+from {{ package_name }} import MainApp
+
+
+async def test_app_mounts_and_quits_on_q() -> None:
+    app = MainApp()
+    async with app.run_test() as pilot:
+        status = app.query_one("#status", Static)
+        assert str(status.render()) == "Ready."
+        await pilot.press("q")
+    assert not app.is_running

@@ -1,0 +1,14 @@
+.DS_Store
+.task/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.agents/
+__marimo__/
+build/
+data/scratch/
+mise.local.toml
+mise.*.local.toml
+.miserc.local.toml

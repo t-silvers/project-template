@@ -31,5 +31,8 @@ tasks:
       - ./scripts/smoke.sh python-pkg
       - ./scripts/smoke.sh dlt
       - ./scripts/smoke.sh dbt
+      - ./scripts/smoke.sh report
+      - ./scripts/smoke.sh jax
+      - ./scripts/smoke.sh textual
       - ./scripts/smoke.sh shell
       - ./scripts/smoke.sh github

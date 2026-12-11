@@ -5,7 +5,7 @@ set -euo pipefail
 
 target="${1:-}"
 if [ -z "$target" ]; then
-  echo "Usage: $0 <python-base|python-pkg|dlt|dbt|shell|github>" >&2
+  echo "Usage: $0 <python-base|python-pkg|dlt|dbt|report|jax|textual|shell|github>" >&2
   exit 2
 fi
 
@@ -46,6 +46,8 @@ run_plumb_fail_closed() {
   mise -C "$repo_root" exec -- plumb mise "$dir"
   if [ "$name" = "dlt" ]; then
     mise -C "$repo_root" exec -- plumb dlt "$dir"
+  elif [ "$name" = "dbt" ]; then
+    mise -C "$repo_root" exec -- plumb dbt "$dir"
   fi
 }
 
@@ -144,6 +146,25 @@ case "$target" in
     test -f "$dest/models/example/smoke_model.sql"
     test -f "$dest/models/example/schema.yml"
     ;;
+  report)
+    test -f "$dest/mise.toml"
+    test -f "$dest/pyproject.toml"
+    test -f "$dest/Taskfile.yml"
+    test -f "$dest/notebooks/report.py"
+    test -f "$dest/paper/main.tex"
+    ;;
+  jax)
+    test -f "$dest/mise.toml"
+    test -f "$dest/pyproject.toml"
+    test -f "$dest/Taskfile.yml"
+    test -f "$dest/src/smoke_jax/core.py"
+    ;;
+  textual)
+    test -f "$dest/mise.toml"
+    test -f "$dest/pyproject.toml"
+    test -f "$dest/Taskfile.yml"
+    test -f "$dest/src/smoke_textual/app.py"
+    ;;
   shell)
     test -f "$dest/mise.toml"
     test -x "$dest/bin/smoke-shell"
@@ -179,6 +200,19 @@ assert os.environ["PIPELINES__SMOKE_DLT__REFRESH"] == "drop_sources"
 import os
 assert os.environ["DBT_DUCKDB_PATH"].endswith("/data/scratch/dev.duckdb"), os.environ["DBT_DUCKDB_PATH"]
 assert os.environ["DBT_TARGET"] == "dev"
+'
+      ;;
+    report)
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task notebook:export
+      test -f build/report.html
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task paper:build
+      test -f build/main.pdf
+      ;;
+    jax)
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- python -c '
+import os
+assert os.environ["JAX_ENABLE_X64"] == "true", os.environ["JAX_ENABLE_X64"]
+assert os.environ["JAX_COMPILATION_CACHE_DIR"].endswith("/.local/jax-cache")
 '
       ;;
   esac

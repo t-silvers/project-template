@@ -42,15 +42,55 @@ templates:
   - name: dbt
     kind: starter
     when_to_use: SQL-first analytical transformations and data tests on DuckDB with dev/prod mise environment isolation.
-    when_not_to_use: Extracting data from APIs or external systems (use dlt), or non-SQL numerical/ML workloads (use python-base).
+    when_not_to_use: Extracting data from APIs or external systems (use dlt), or non-SQL numerical/ML workloads (use python-base or jax).
     alternatives:
       - dlt
       - python-base
+      - jax
     copier_args:
       - -d
       - template=dbt
       - -d
       - project_name=Smoke DBT
+
+  - name: report
+    kind: starter
+    when_to_use: Reproducible analysis report combining reactive marimo notebooks and LaTeX manuscript compilation (tinytex + latexmk).
+    when_not_to_use: Reusable importable Python libraries (use python-pkg) or standalone data pipelines (use dlt or dbt).
+    alternatives:
+      - python-base
+      - python-pkg
+    copier_args:
+      - -d
+      - template=report
+      - -d
+      - project_name=Smoke Report
+
+  - name: jax
+    kind: starter
+    when_to_use: Pure FP64 JAX scientific/numerical Python library with X64 enabled, compilation cache, equinox/jaxtyping, and import-linter purity boundaries.
+    when_not_to_use: General non-JAX Python libraries (use python-pkg) or SQL/ETL pipelines (use dlt or dbt).
+    alternatives:
+      - python-pkg
+      - python-base
+    copier_args:
+      - -d
+      - template=jax
+      - -d
+      - project_name=Smoke JAX
+
+  - name: textual
+    kind: starter
+    when_to_use: Typed Python terminal user interface (TUI) built with Textual and tested headlessly via pytest-asyncio pilot tests.
+    when_not_to_use: Non-interactive CLIs or libraries without a TUI (use python-base or python-pkg).
+    alternatives:
+      - python-base
+      - python-pkg
+    copier_args:
+      - -d
+      - template=textual
+      - -d
+      - project_name=Smoke Textual
 
   - name: shell
     kind: starter

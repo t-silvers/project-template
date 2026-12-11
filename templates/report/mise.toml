@@ -1,0 +1,30 @@
+min_version = "2026.9.7"
+
+[tools]
+"pypi:check-jsonschema" = "0.40.0"
+python = "3.14"
+ruff = "0.17.6"
+task = "3.55.0"
+tinytex = "2026.11"
+ty = "0.0.111"
+uv = "0.13.10"
+
+[settings]
+experimental = true
+
+[settings.pypi]
+uvx = true
+
+[settings.python]
+uv_venv_auto = "source"
+
+[vars]
+data_dir = "{{ config_root }}/data"
+
+[env]
+DATA_DIR = "{{ vars.data_dir }}"
+DO_NOT_TRACK = "1"
+PYTHONDONTWRITEBYTECODE = "1"
+UV_PYTHON_PREFERENCE = "only-system"
+OMP_NUM_THREADS = "1"
+OPENBLAS_NUM_THREADS = "1"
